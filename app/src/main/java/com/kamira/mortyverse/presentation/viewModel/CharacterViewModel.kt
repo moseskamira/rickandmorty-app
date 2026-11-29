@@ -15,27 +15,16 @@ import com.kamira.mortyverse.domain.models.Episode
 import com.kamira.mortyverse.domain.repositories.CharacterRepository
 
 class CharacterViewModel(private val repo: CharacterRepository) : ViewModel() {
-    private val _movie = MutableLiveData<Character>()
     private val _episodeCharacters = MutableLiveData<List<Character>>()
     private val _characterEpisodes = MutableLiveData<List<Episode>>()
     val characterEpisodes: LiveData<List<Episode>> = _characterEpisodes
     val episodeCharacters: LiveData<List<Character>> = _episodeCharacters
     private val _charactersError = MutableLiveData("")
-    val charactersError: LiveData<String> = _charactersError
-    val movie: LiveData<Character> = _movie
-    private val _isMovieLoading = MutableLiveData(false)
     private val _isLoadingCharacters = MutableLiveData(false)
     private val _characterEpisodesLoading = MutableLiveData(false)
     val isLoadingCharacters: LiveData<Boolean> = _isLoadingCharacters
     val characterEpisodesLoading: LiveData<Boolean> = _characterEpisodesLoading
-    val isMovieLoading: LiveData<Boolean> = _isMovieLoading
-    private val _movieError = MutableLiveData("")
-    val movieError: LiveData<String> = _movieError
     private val _characterEpisodesError = MutableLiveData("")
-    val characterEpisodesError: LiveData<String> = _characterEpisodesError
-
-    private val movieCache = mutableMapOf<Int, Character>()
-    private val episodeCache = mutableMapOf<String, Episode>()
 
 
     fun returnMovies(
@@ -49,29 +38,6 @@ class CharacterViewModel(private val repo: CharacterRepository) : ViewModel() {
             }).liveData.cachedIn(
             viewModelScope
         )
-    }
-
-    suspend fun getMovie(id: Int) {
-        movieCache[id]?.let {
-            _movie.value = it
-            return
-        }
-        _isMovieLoading.value = true
-        _movieError.value = ""
-        val response = repo.getSingleMovie(id)
-        if (response.success) {
-            val data = response.data
-            data?.let {
-                movieCache[id] = it
-                _movie.value = it
-            }
-        } else {
-            val error = response.error
-            error?.let {
-                _movieError.value = it
-            }
-        }
-        _isMovieLoading.value = false
     }
 
     suspend fun getEpisodeCharacters(urls: List<String>) {
