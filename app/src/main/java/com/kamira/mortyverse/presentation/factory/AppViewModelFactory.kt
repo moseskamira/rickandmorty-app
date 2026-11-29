@@ -13,7 +13,6 @@ class AppViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return CharacterViewModel(movieRepo) as T
         }
-
         throw IllegalArgumentException("Unknown ViewModel")
     }
 }
